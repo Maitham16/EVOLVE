@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101920">
+<title>EVOLVE · Island evolution lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg width="37" height="37" viewBox="0 0 42 42" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.3"><ellipse cx="21" cy="21" rx="8" ry="18" transform="rotate(42 21 21)"/><ellipse cx="21" cy="21" rx="8" ry="18" transform="rotate(-42 21 21)"/></g><circle cx="21" cy="21" r="3" fill="currentColor"/></svg>
+  <strong>EVOLVE</strong><span>Island evolution lab</span>
+  <div class="grow"></div>
+  <button id="save" disabled title="Download a CSV of all completed generations"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Export CSV</button>
+  <button id="setup"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>New experiment</button>
+</header>
+<main>
+ <section class="field">
+  <canvas id="island" aria-label="Island. Drag to orbit, scroll to zoom, click a creature to inspect it."></canvas>
+  <div class="status glass"><i></i><b id="status">Ready</b><span id="stepLabel"></span></div>
+  <div class="food glass"><i></i><b id="food"></b></div>
+  <div class="camera glass">
+    <button data-view="grove" aria-pressed="true" title="Meadow camera (1)">Meadow</button>
+    <button data-view="island" title="Island camera (2)">Island</button>
+    <button data-view="follow" title="Follow selected creature (3)">Follow</button>
+  </div>
+  <div class="hint glass" id="hint">Drag to orbit · Scroll to zoom · Click to inspect</div>
+  <div class="problem" hidden id="problem">3D view unavailable. Enable WebGL 2 and reload to see the habitat. The experiment controls still work.</div>
+ </section>
+ <aside>
+  <section class="stats">
+    <div class="row"><h2>Population</h2><small id="selection"></small></div>
+    <div class="row triplet">
+      <div><small>Alive</small><strong id="alive"></strong></div>
+      <div><small>Safe meals</small><strong id="safe"></strong></div>
+      <div title="Original families at birth"><small>Families</small><strong id="families"></strong></div>
+    </div>
+    <div class="energy"><div id="healthy"></div></div>
+    <div class="row legend"><span>Teal <b id="teal"></b></span><span>Amber <b id="gold"></b></span></div>
+  </section>
+  <section class="history">
+    <div class="row"><h2>Evolution</h2><select id="metric" aria-label="Chart metric"><option value="survival">Survival</option><option value="accuracy">Safe meals</option><option value="steering">Steering</option><option value="speed">Stride</option><option value="sight">Sight</option><option value="reach">Reach</option><option value="families">Families</option></select></div>
+    <div class="chart" title="Trailing average (up to one chart pixel of generations). Hover for exact values.">
+      <canvas id="chart" aria-label="Generation history"></canvas>
+      <span id="noRows">Play a generation to see the trend</span>
+    </div>
+    <div class="row" id="readout"></div>
+    <button id="compare" disabled>Compare with lottery</button>
+  </section>
+  <section class="profile">
+   <div class="row"><h2 id="who">Creature</h2><button id="next" title="Select the next living creature">Next →</button></div>
+   <div class="row"><span id="family"></span><span id="meals"></span></div>
+   <div class="triplet row">
+     <div><small>Stride</small><b id="stride"></b></div>
+     <div><small>Sight</small><b id="sight"></b></div>
+     <div><small>Reach</small><b id="reach"></b></div>
+   </div>
+   <div class="row"><div id="genes" title="Nine inherited weights, from −1 to +1"></div><button id="sense" aria-pressed="true" title="Show vision radius and last available target">Vision</button></div>
+  </section>
+ </aside>
+</main>
+<footer>
+  <button id="reset" title="Reset with the same seed" aria-label="Reset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg></button>
+  <button id="play" class="primary" title="Play or pause (space)">▶ Play</button>
+  <button id="step" title="Advance one move (right arrow)" aria-label="Step once"><svg viewBox="0 0 24 24"><path d="m6 5 10 7-10 7ZM19 5v14"/></svg></button>
+  <select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="2">2×</option><option value="8">8×</option><option value="48">48×</option></select>
+  <div class="progress"><div class="row"><strong>Generation <b id="generation"></b></strong><span id="seedInfo"></span></div><progress id="progress" max="3000" value="0"></progress></div>
+  <label for="goal">Jump to</label><input id="goal" required type="number" min="1" max="3000" value="1500" aria-label="Target generation">
+  <button id="go">Go ↗</button><button id="end">3,000 »</button>
+</footer>
+<dialog id="dialog">
+  <form id="form">
+   <div class="row"><h1>New experiment</h1><button id="close" type="button" aria-label="Cancel">✕</button></div>
+   <p>Start a new island. Export the current run first if you want to keep its measurements.</p>
+   <label>Creatures per generation<select id="count"><option>80</option><option>160</option><option>320</option><option selected>512</option></select></label>
+   <label>World seed<input id="seed" type="number" value="73" min="1" max="1000000" required></label>
+   <label>Mutation per gene <output id="rate">10%</output><input id="mutation" type="range" min="0" max="40" value="10"></label>
+   <label>Choose parents<select id="method"><option value="best">Fittest of two survivors</option><option value="lottery">Random from all births</option></select></label>
+   <label><input id="flip" type="checkbox" checked> Switch safe fruit after generation 1,500</label>
+   <button id="release" class="primary">Release creatures</button>
+  </form>
+</dialog>
+<script src="assets/three.min.js"></script>
+<script src="life.js"></script>
+<script src="habitat.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
